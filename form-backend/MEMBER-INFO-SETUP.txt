@@ -1,0 +1,157 @@
+VCSAR Team 1 — Members Page Setup (clothing sizes and team info)
+==================================================================
+
+vcsar1.org/members lets each member and recruit sign in and keep their
+clothing sizes up to date. Officers and website admins get a Team report:
+everyone's answers, size counts for ordering, and a CSV download.
+
+How sign-in works: a person types their email and gets a 6-digit code by
+email. No passwords. Only people an officer has added to the list can sign in.
+Everything is stored in the same Supabase project as the Team page roster.
+
+Do PART B first: it fixes a problem with the candidate-email key that exists
+today, whether or not you set up the members page.
+
+------------------------------------------------------------------
+PART A — Members page (one time, about 20 minutes)
+------------------------------------------------------------------
+
+A1. RUN THE SQL
+    Supabase -> SQL Editor -> New query -> paste all of
+    SUPABASE-MEMBER-INFO.sql -> Run.
+    You should see "Success". (It's safe to run again later.)
+    If it shows a WARNING about "team-photo rules", also do step A7.
+
+A2. LET SUPABASE SEND THE SIGN-IN EMAILS (required)
+    Supabase's built-in email only delivers to people on your Supabase
+    account's team, a few per hour. To email members, connect a real mailbox.
+    Easiest: the Google account that owns the application-form script (it
+    already sends the team's emails).
+
+    a. In that Google account, turn on 2-Step Verification
+       (myaccount.google.com -> Security), if it isn't on already.
+    b. Go to myaccount.google.com/apppasswords, create an app password
+       named "Supabase", and copy the 16-letter password it shows.
+    c. In Supabase: Authentication -> Emails -> SMTP Settings ->
+       turn on "Enable custom SMTP" and enter:
+         Sender email ..... that Google account's address
+         Sender name ...... VCSAR Team 1
+         Host ............. smtp.gmail.com
+         Port ............. 465
+         Username ......... that Google account's full address
+         Password ......... the app password from step b
+       Save.
+    (Any email service that offers SMTP, such as Brevo or Resend, works the
+     same way if you'd rather not use a Google account.)
+
+A3. MAKE THE EMAILS SHOW A CODE
+    Supabase -> Authentication -> Emails -> Templates. Change two templates.
+    (The {{ .Token }} part is what puts the code in the email.)
+
+    "Magic Link" template (people who have signed in before):
+      Subject:  Your VCSAR Team 1 sign-in code
+      Body (paste as is):
+        <h2>VCSAR Team 1</h2>
+        <p>Your sign-in code for the members page is:</p>
+        <p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
+        <p>Type it on the page where you asked for it. It expires in one hour.</p>
+        <p>If you didn't ask for this, you can ignore this email.</p>
+
+    "Confirm signup" template (someone's first time; also new admin logins):
+      Subject:  Your VCSAR Team 1 sign-in code
+      Body (paste as is):
+        <h2>VCSAR Team 1</h2>
+        <p>Your sign-in code for the members page is:</p>
+        <p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
+        <p>Type it on the page where you asked for it. It expires in one hour.</p>
+        <p>Setting up a website admin login instead?
+           <a href="{{ .ConfirmationURL }}">Confirm your email here</a>,
+           then sign in on the admin page with your password.</p>
+        <p>If you didn't ask for this, you can ignore this email.</p>
+
+    Save each one.
+
+A4. TURN ON THE SIGN-UP GATE (recommended)
+    Supabase -> Authentication -> Auth Hooks -> Add hook ->
+    "Before User Created" -> Postgres -> schema "public" ->
+    function "member_signup_gate" -> Create.
+    This turns away anyone who isn't on the list before an account is made
+    or an email is sent. People on the admins list still get through, so the
+    admin page's "Create your login" keeps working.
+
+A5. TURN ON "CONFIRM EMAIL" (recommended)
+    Supabase -> Authentication -> Sign In / Providers -> Email ->
+    turn ON "Confirm email" -> Save.
+    Why: with it off, anyone who knows the email of an admin you've approved
+    but who hasn't created their login yet could create it themselves.
+    With it on, new admins click a link in their inbox first. (The members
+    page is safe either way: it always requires the emailed code.)
+
+A6. ADD PEOPLE
+    a. Go to vcsar1.org/members and sign in with your admin email. You'll
+       land on the Team report.
+    b. "+ Add person": add yourself if you want to record your own sizes,
+       then each officer, ticking "Officer" for them.
+    c. Add members and recruits (officers can do this too). After each one,
+       "Copy sign-in instructions" gives you a message to paste into Google
+       Chat or an email.
+    Many at once: Supabase -> SQL Editor, with emails in lower case:
+       insert into public.member_info (email, name, status) values
+         ('first@example.com',  'First Person',  'Member'),
+         ('second@example.com', 'Second Person', 'Recruit');
+
+A7. ONLY IF STEP A1 SHOWED THE "team-photo rules" WARNING
+    Supabase -> Storage -> Policies -> member-photos. For each INSERT,
+    UPDATE and DELETE policy, edit it and change its rule to:
+       bucket_id = 'member-photos' and public.is_admin()
+    (This stops members' new logins from changing the Team page photos.)
+
+A8. TRY IT
+    Sign in as yourself, save your sizes, open the Team report, and download
+    the CSV. Then ask one member to try it from their phone.
+
+------------------------------------------------------------------
+PART B — Replace the candidate-email key (do this first)
+------------------------------------------------------------------
+The admin page's "Email Candidates" panel proves it's an admin by sending a
+shared key to the Apps Script. That key was written in Code.gs and in
+SUPABASE-ADMIN-KEY.sql, and both files are on the public GitHub repository.
+Anyone who found it could download the applicant list (names, emails, cities,
+fitness answers) and email applicants in the team's name. Older versions of
+those files stay visible in the repository's history, so the key itself has
+to change.
+
+B1. Supabase -> SQL Editor -> run:
+       update public.app_secrets
+          set value = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+        where key = 'announce'
+    returning value;
+    Copy the long value it shows. Don't paste it into any file or chat.
+
+B2. Open the applications spreadsheet -> Extensions -> Apps Script.
+    Replace all the code with the new Code.gs from this folder. Save.
+
+B3. In Apps Script: Project Settings (gear icon) -> Script properties ->
+    Add script property:
+       Property: ANNOUNCE_SECRET
+       Value:    the value from B1
+    Save script properties.
+
+B4. Deploy -> Manage deployments -> pencil icon (Edit) ->
+    Version: "New version" -> Deploy. The web app URL stays the same.
+
+B5. Check: open the web app URL in a browser. It should say
+    "VERSION: announcements-v3". Then on the admin page, sign out and back
+    in, and the Email Candidates list should load as before.
+
+To see whether the old key was ever used: in Apps Script, open Executions and
+look for doPost runs you don't recognize, and check the spreadsheet's
+"Announcement Log" tab for emails nobody on the team sent.
+
+------------------------------------------------------------------
+CHANGING THE QUESTIONS LATER
+------------------------------------------------------------------
+The questions are listed in member-fields.js (website folder). Add a line
+there to ask something new; no database change is needed. Instructions are at
+the top of that file. Don't rename a question's "key" once people have
+answered it.

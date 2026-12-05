@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Members · VCSAR Team 1</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#181c11" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" type="image/png" href="images/favicon.png" />
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="member-fields.js"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { background: var(--bg); }
+  .mwrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+  .mtop { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); margin-bottom: 34px; flex-wrap: wrap; }
+  .mtop__who { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+  .mtop__who span { overflow-wrap: anywhere; }
+  .mh1 { font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .03em; font-size: 30px; line-height: 1.1; margin: 0 0 8px; }
+  .lede { color: var(--muted); font-size: 16px; margin: 0 0 24px; max-width: 62ch; }
+  .small { font-size: 14px; color: var(--muted); text-align: center; margin: 18px 0 0; }
+  .small a, .lede a, .banner a { color: var(--orange); font-weight: 600; }
+  .pill { font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; padding: 5px 12px; border-radius: 100px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .pill--orange { color: #ffd9c8; border-color: rgba(255,90,31,.5); background: rgba(255,90,31,.12); }
+  .pill--green { color: #cfe6b8; border-color: rgba(120,180,90,.5); background: rgba(120,180,90,.12); }
+  .banner { background: rgba(255,90,31,.1); border: 1px solid rgba(255,90,31,.4); color: #ffd9c8; padding: 16px 20px; border-radius: 3px; font-size: 15px; margin-bottom: 24px; }
+  .iconbtn { background: var(--bg); border: 1px solid var(--line); color: var(--muted); border-radius: 2px; padding: 8px 14px; cursor: pointer; font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; transition: all .2s; }
+  .iconbtn:hover { border-color: var(--orange); color: var(--text); }
+  .iconbtn.danger:hover { border-color: #e0533a; color: #ff9d86; }
+  .iconbtn:disabled { opacity: .5; cursor: default; }
+
+  /* sign-in */
+  .signin { max-width: 440px; margin: 4vh auto 0; }
+  .signin .form { padding: 32px; }
+  .codeinput { font-size: 24px !important; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .tab { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 12px 18px; margin-bottom: -1px; cursor: pointer; font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 15px; }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--orange); }
+
+  /* my info */
+  .mine { max-width: 760px; }
+  .mine__head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 22px; }
+  .form__section + .form__section { margin-top: 26px; padding-top: 24px; }
+  .savebar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+  .savebar .when { color: var(--faint); font-size: 13.5px; }
+
+  /* team report */
+  .toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .toolbar .lede { margin: 0; }
+  .toolbar__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .sum { background: var(--surface); border: 1px solid var(--line); border-radius: 3px; padding: 14px 16px; }
+  .sum__label { font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .sum__vals { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 2px; padding: 3px 8px; color: var(--text); white-space: nowrap; }
+  .chip b { color: var(--orange); font-weight: 600; margin-left: 4px; }
+  .chip--none { color: var(--faint); }
+  .chip--none b { color: var(--faint); }
+  .filters { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filters input, .filters select { background: var(--bg); border: 1px solid var(--line); color: var(--text); padding: 10px 12px; border-radius: 2px; font: inherit; font-size: 15px; }
+  .filters input { flex: 1; min-width: 200px; }
+  .filters input:focus, .filters select:focus { outline: none; border-color: var(--orange); }
+  .tablewrap { border: 1px solid var(--line); border-radius: 3px; overflow-x: auto; background: var(--surface); }
+  .rtable { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .rtable th { text-align: left; font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .07em; font-size: 12px; font-weight: 500; color: var(--muted); padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--bg-2); white-space: nowrap; cursor: pointer; user-select: none; }
+  .rtable th:hover { color: var(--text); }
+  .rtable th .arrow { color: var(--orange); }
+  .rtable td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .rtable tbody tr { cursor: pointer; }
+  .rtable tbody tr:hover td { background: var(--surface-2); }
+  .rtable tbody tr:last-child td { border-bottom: 0; }
+  .rtable .who b { font-weight: 600; }
+  .rtable .who small { display: block; color: var(--faint); font-size: 12.5px; overflow-wrap: anywhere; }
+  .rtable .dash { color: var(--faint); }
+  .rtable .when { color: var(--muted); white-space: nowrap; font-size: 13px; }
+  .rtable .empty { text-align: center; color: var(--faint); padding: 40px; cursor: default; }
+  .tag { font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; padding: 2px 7px; border-radius: 100px; border: 1px solid var(--line); color: var(--muted); margin-left: 6px; vertical-align: 2px; }
+  .tag--off { color: var(--amber); border-color: rgba(255,207,46,.45); }
+
+  /* edit dialog */
+  .modal { position: fixed; inset: 0; background: rgba(8,9,6,.8); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; z-index: 100; overflow: auto; }
+  .modal.open { display: flex; }
+  .modal__card { background: var(--bg-2); border: 1px solid var(--line); border-radius: 4px; width: 100%; max-width: 680px; padding: 30px; }
+  .modal__card h2 { font-family: "Oswald", sans-serif; text-transform: uppercase; font-size: 22px; margin: 0 0 22px; }
+  .modal__foot { display: flex; gap: 12px; align-items: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .modal__foot .spacer { flex: 1; }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--orange); }
+
+  @media (max-width: 560px) {
+    .mwrap { padding: 0 16px 48px; }
+    .signin .form, .modal__card, #mineForm { padding: 22px; }
+    .field--row { grid-template-columns: 1fr; gap: 0; }
+    .toolbar__actions, .toolbar__actions .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mwrap">
+  <header class="mtop">
+    <a class="brand" href="index.html">
+      <img class="brand__badge" src="images/logo-patch.png" alt="VCSAR Team 1 patch" />
+      <span><span class="brand__name">VCSAR Team 1</span><span class="brand__sub">Members</span></span>
+    </a>
+    <div class="mtop__who" id="who" hidden>
+      <span id="whoEmail"></span>
+      <button class="iconbtn" id="signoutBtn" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <p class="lede" id="loadingView">Loading…</p>
+
+  <!-- NOT SET UP / CAN'T CONNECT -->
+  <div class="banner" id="setupView" hidden></div>
+
+  <!-- SIGN IN -->
+  <section class="signin" id="signinView" hidden>
+    <h1 class="mh1">Member sign-in</h1>
+    <p class="lede" id="signinLede">Members and recruits: sign in to update your clothing sizes and other team details.</p>
+
+    <form class="form" id="emailForm" novalidate>
+      <div class="field">
+        <label for="emailInput">Your email</label>
+        <input type="email" id="emailInput" autocomplete="email" inputmode="email" required />
+        <p class="field__hint">Use the address the team has for you. We'll email you a code. No password needed.</p>
+      </div>
+      <button class="btn btn--primary btn--block" id="sendBtn" type="submit">Email me a code →</button>
+      <div class="form__status" id="emailStatus" role="status" aria-live="polite"></div>
+    </form>
+
+    <form class="form" id="codeForm" novalidate hidden>
+      <p style="margin:0 0 20px">We sent a code to <strong id="codeEmail"></strong>. It can take a minute to arrive. Check your spam folder if you don't see it.</p>
+      <div class="field">
+        <label for="codeInput">Code from the email</label>
+        <input type="text" id="codeInput" class="codeinput" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required />
+      </div>
+      <button class="btn btn--primary btn--block" id="verifyBtn" type="submit">Sign in →</button>
+      <div class="form__status" id="codeStatus" role="status" aria-live="polite"></div>
+      <p class="small">
+        <a href="#" id="resendLink">Send a new code</a> &nbsp;·&nbsp; <a href="#" id="changeEmailLink">Use a different email</a>
+      </p>
+    </form>
+  </section>
+
+  <!-- SIGNED IN -->
+  <section id="appView" hidden>
+    <div class="tabs" id="tabs" role="tablist" hidden>
+      <button class="tab" role="tab" id="tabMine" data-tab="mine" aria-selected="true">My info</button>
+      <button class="tab" role="tab" id="tabTeam" data-tab="team" aria-selected="false">Team report</button>
+    </div>
+
+    <!-- My info -->
+    <div class="mine" id="mineView">
+      <div class="mine__head">
+        <h1 class="mh1" id="hello">Your info</h1>
+        <span class="pill" id="statusPill" hidden></span>
+      </div>
+      <p class="lede">Keep this up to date so the team can order gear that fits. Officers can see what you enter here.</p>
+      <div class="banner" id="notOnList" hidden></div>
+      <form class="form" id="mineForm" novalidate>
+        <div id="mineFields"></div>
+        <div class="savebar">
+          <button class="btn btn--primary" id="saveMineBtn" type="submit">Save</button>
+          <span class="when" id="mineWhen"></span>
+        </div>
+        <div class="form__status" id="mineStatus" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <!-- Team report -->
+    <div id="teamView" hidden>
+      <div class="toolbar">
+        <div>
+          <h1 class="mh1">Team report</h1>
+          <p class="lede" id="teamCount">Loading…</p>
+        </div>
+        <div class="toolbar__actions">
+          <button class="iconbtn" id="reloadBtn" type="button">Reload</button>
+          <button class="iconbtn" id="csvBtn" type="button">Download CSV</button>
+          <button class="btn btn--primary" id="addBtn" type="button">+ Add person</button>
+        </div>
+      </div>
+      <div class="form__status" id="teamStatus" role="status" aria-live="polite" style="margin:0 0 18px"></div>
+      <div class="summary" id="summary"></div>
+      <div class="filters">
+        <input type="search" id="teamSearch" placeholder="Search names or emails…" aria-label="Search names or emails" />
+        <select id="teamFilter" aria-label="Show">
+          <option value="all">Everyone</option>
+          <option value="Member">Members</option>
+          <option value="Recruit">Recruits</option>
+          <option value="officer">Officers</option>
+          <option value="missing">Hasn't filled in yet</option>
+        </select>
+      </div>
+      <div class="tablewrap">
+        <table class="rtable" id="teamTable"><thead></thead><tbody></tbody></table>
+      </div>
+      <p class="field__hint" style="margin-top:12px">
+        Click a person to change their details or answers. Add each member and recruit with the email
+        address they use: that address is their sign-in. The summary and the CSV cover the people shown.
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- ADD / EDIT PERSON -->
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal__card">
+    <h2 id="editTitle">Add person</h2>
+    <form id="editForm" novalidate>
+      <div class="field--row">
+        <div class="field"><label for="e_name">Full name <span class="reqstar">*</span></label><input type="text" id="e_name" maxlength="120" required /></div>
+        <div class="field"><label for="e_email">Email (their sign-in) <span class="reqstar">*</span></label><input type="email" id="e_email" required /></div>
+      </div>
+      <div class="field--row">
+        <div class="field"><label for="e_status">Status</label>
+          <select id="e_status"><option>Member</option><option>Recruit</option></select>
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <label class="check" style="margin:0 0 12px;text-transform:none;letter-spacing:0;font-family:Inter,sans-serif;color:var(--text)">
+            <input type="checkbox" id="e_officer" /> Officer (can see this report)
+          </label>
+        </div>
+      </div>
+      <div id="editFields"></div>
+      <div class="form__status" id="editStatus" role="status" aria-live="polite"></div>
+      <div class="modal__foot">
+        <button type="button" class="iconbtn danger" id="removeBtn">Remove from list</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="editSaveBtn">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var URL_ = window.SUPABASE_URL, KEY_ = window.SUPABASE_ANON;
+  var LIVE = !!(URL_ && KEY_ && window.supabase);
+  var sb = LIVE ? window.supabase.createClient(URL_, KEY_) : null;
+
+  var SECTIONS = window.MEMBER_SECTIONS || [];
+  var FIELDS = [];
+  SECTIONS.forEach(function (s) { (s.fields || []).forEach(function (f) { FIELDS.push(f); }); });
+
+  var SETUP_MSG = "The members page isn't switched on yet. If you're the webmaster, follow form-backend/MEMBER-INFO-SETUP.txt.";
+
+  var me = null;          // result of my_info()
+  var team = [];          // rows from team_info()
+  var pendingEmail = '';  // email a code was sent to
+  var editing = null;     // email of the person being edited ('' when adding)
+  var mineDirty = false;
+  var sortKey = 'name', sortDir = 1;
+  var resendTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function setStatus(el, msg, kind) {
+    el.className = 'form__status' + (msg ? ' show ' + (kind || 'err') : '');
+    el.textContent = msg || '';
+  }
+  function busy(btn, on, label) {
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.disabled = on;
+    btn.textContent = on ? (label || 'Working…') : btn.dataset.label;
+  }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function firstName(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
+  function isMissingSetup(err) {
+    var m = (err && (err.message || '')) + ' ' + (err && err.code || '');
+    return /PGRST202|could not find the function|schema cache/i.test(m);
+  }
+  function friendly(err) {
+    var m = (err && (err.message || err.error_description)) || String(err || '') || 'Something went wrong.';
+    if (isMissingSetup(err)) return SETUP_MSG;
+    if (/email address not authorized|not authorized to send/i.test(m)) return "Sign-in emails aren't switched on yet. Please tell the webmaster.";
+    if (/rate limit|only request this after|too many/i.test(m)) return 'Too many codes have been requested. Please wait a few minutes, then try again.';
+    if (/signups? not allowed/i.test(m)) return "This email doesn't have a sign-in yet, and new sign-ins are turned off. Please tell the webmaster.";
+    if (/expired|invalid/i.test(m) && /token|otp|code/i.test(m)) return "That code didn't work. It may have expired or been mistyped. Send a new code and try again.";
+    if (/failed to fetch|networkerror|load failed/i.test(m)) return "Couldn't reach the server. Check your connection and try again.";
+    return m;
+  }
+
+  /* ---------- Views ---------- */
+  function showOnly(id) {
+    ['loadingView', 'setupView', 'signinView', 'appView'].forEach(function (v) { $(v).hidden = v !== id; });
+  }
+  function showSetup(msg) {
+    $('setupView').textContent = msg || SETUP_MSG;
+    showOnly('setupView');
+  }
+  function showSignin(note, email) {
+    showOnly('signinView');
+    $('who').hidden = true;
+    $('emailForm').hidden = false;
+    $('codeForm').hidden = true;
+    var saved = email || localStorage.getItem('vcsar_member_email') || '';
+    if (saved && !$('emailInput').value) $('emailInput').value = saved;
+    setStatus($('emailStatus'), note || '', 'err');
+  }
+  function showCodeStep(email) {
+    pendingEmail = email;
+    $('codeEmail').textContent = email;
+    $('emailForm').hidden = true;
+    $('codeForm').hidden = false;
+    $('codeInput').value = '';
+    setStatus($('codeStatus'), '');
+    startResendCooldown(60);
+    $('codeInput').focus();
+  }
+  function startResendCooldown(secs) {
+    var link = $('resendLink');
+    clearInterval(resendTimer);
+    var left = secs;
+    function tick() {
+      if (left <= 0) { clearInterval(resendTimer); link.textContent = 'Send a new code'; link.removeAttribute('aria-disabled'); return; }
+      link.textContent = 'Send a new code (' + left + 's)'; link.setAttribute('aria-disabled', 'true'); left--;
+    }
+    tick(); resendTimer = setInterval(tick, 1000);
+  }
+
+  /* ---------- Start ---------- */
+  async function start() {
+    if (!LIVE) { showSetup(); return; }
+    try {
+      var res = await sb.auth.getSession();
+      if (res.data && res.data.session) await loadMe();
+      else showSignin();
+    } catch (e) {
+      showSignin(friendly(e));
+    }
+  }
+
+  async function loadMe() {
+    var res = await sb.rpc('my_info');
+    if (res.error) {
+      if (isMissingSetup(res.error)) { showSetup(); return; }
+      if (/jwt|not signed in|sign in first/i.test(res.error.message || '')) { await sb.auth.signOut(); showSignin(); return; }
+      showSignin(friendly(res.error));
+      return;
+    }
+    var data = res.data || {};
+    if (data.code_required) {
+      // Signed in some other way (e.g. the admin page's password). Ask for a code instead.
+      showSignin('For privacy, member info needs a sign-in code sent to your email, even if you are signed in on the admin page.', data.email);
+      return;
+    }
+    me = data;
+    showApp();
+  }
+
+  /* ---------- Sign in ---------- */
+  $('emailForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = $('emailInput').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setStatus($('emailStatus'), 'Enter your full email address.'); return; }
+    setStatus($('emailStatus'), '');
+    busy($('sendBtn'), true, 'Sending…');
+    try {
+      var res = await sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true } });
+      if (res.error) { setStatus($('emailStatus'), friendly(res.error)); return; }
+      localStorage.setItem('vcsar_member_email', email);
+      showCodeStep(email);
+    } catch (err) {
+      setStatus($('emailStatus'), friendly(err));
+    } finally {
+      busy($('sendBtn'), false);
+    }
+  });
+
+  $('codeForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var code = $('codeInput').value.replace(/\D/g, '');
+    if (code.length < 6) { setStatus($('codeStatus'), 'Enter the code from the email (at least 6 digits).'); return; }
+    setStatus($('codeStatus'), '');
+    busy($('verifyBtn'), true, 'Checking…');
+    try {
+      var res = await sb.auth.verifyOtp({ email: pendingEmail, token: code, type: 'email' });
+      if (res.error) { setStatus($('codeStatus'), friendly(res.error)); return; }
+      clearInterval(resendTimer);
+      await loadMe();
+    } catch (err) {
+      setStatus($('codeStatus'), friendly(err));
+    } finally {
+      busy($('verifyBtn'), false);
+    }
+  });
+
+  $('resendLink').addEventListener('click', async function (e) {
+    e.preventDefault();
+    if (this.getAttribute('aria-disabled')) return;
+    setStatus($('codeStatus'), '');
+    var res = await sb.auth.signInWithOtp({ email: pendingEmail, options: { shouldCreateUser: true } });
+    if (res.error) { setStatus($('codeStatus'), friendly(res.error)); return; }
+    setStatus($('codeStatus'), 'A new code is on its way. Use the newest email.', 'ok');
+    startResendCooldown(60);
+  });
+
+  $('changeEmailLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    clearInterval(resendTimer);
+    showSignin();
+    $('emailInput').focus();
+  });
+
+  $('signoutBtn').addEventListener('click', async function () {
+    if (mineDirty && !confirm('You have changes that are not saved. Sign out anyway?')) return;
+    mineDirty = false;
+    await sb.auth.signOut();
+    location.reload();
+  });
+
+  /* ---------- Question fields ---------- */
+  function fieldHTML(f, prefix, value) {
+    var id = prefix + f.key, v = value == null ? '' : String(value), input;
+    if (f.type === 'select') {
+      var opts = (f.options || []).slice();
+      if (v && opts.indexOf(v) < 0) opts.push(v);   // keep an answer whose option was removed later
+      input = '<select id="' + id + '"><option value="">Choose…</option>' +
+        opts.map(function (o) { return '<option value="' + esc(o) + '"' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+        '</select>';
+    } else if (f.type === 'textarea') {
+      input = '<textarea id="' + id + '" maxlength="1000" style="min-height:90px" placeholder="' + esc(f.placeholder || '') + '">' + esc(v) + '</textarea>';
+    } else {
+      input = '<input type="text" id="' + id + '" maxlength="200" value="' + esc(v) + '" placeholder="' + esc(f.placeholder || '') + '" />';
+    }
+    return '<div class="field"' + (f.type === 'textarea' ? ' style="grid-column:1/-1"' : '') + '>' +
+      '<label for="' + id + '">' + esc(f.label) + '</label>' + input +
+      (f.hint ? '<p class="field__hint">' + esc(f.hint) + '</p>' : '') + '</div>';
+  }
+  function sectionsHTML(prefix, info) {
+    info = info || {};
+    return SECTIONS.map(function (s) {
+      return '<div class="form__section">' +
+        (s.title ? '<p class="form__legend">' + esc(s.title) + '</p>' : '') +
+        '<div class="qgrid">' + (s.fields || []).map(function (f) { return fieldHTML(f, prefix, info[f.key]); }).join('') + '</div></div>';
+    }).join('');
+  }
+  function collect(prefix) {
+    var out = {};
+    FIELDS.forEach(function (f) {
+      var el = $(prefix + f.key);
+      if (el) out[f.key] = el.value.trim() || null;
+    });
+    return out;
+  }
+
+  /* ---------- Signed in ---------- */
+  function showApp() {
+    showOnly('appView');
+    $('who').hidden = false;
+    $('whoEmail').textContent = me.email;
+    $('tabs').hidden = !me.can_see_team;
+    renderMine();
+    selectTab(!me.on_list && me.can_see_team ? 'team' : 'mine');
+  }
+
+  function selectTab(which) {
+    $('tabMine').setAttribute('aria-selected', which === 'mine');
+    $('tabTeam').setAttribute('aria-selected', which === 'team');
+    $('mineView').hidden = which !== 'mine';
+    $('teamView').hidden = which !== 'team';
+    if (which === 'team') loadTeam();
+  }
+  $('tabMine').addEventListener('click', function () { selectTab('mine'); });
+  $('tabTeam').addEventListener('click', function () { selectTab('team'); });
+
+  function renderMine() {
+    var first = firstName(me.name);
+    $('hello').textContent = first ? 'Hi, ' + first : 'Your info';
+    var pill = $('statusPill');
+    pill.hidden = !me.on_list;
+    pill.textContent = (me.status || '') + (me.is_officer ? ' · Officer' : '');
+    pill.className = 'pill ' + (me.status === 'Recruit' ? 'pill--orange' : 'pill--green');
+
+    var note = $('notOnList');
+    if (!me.on_list) {
+      note.hidden = false;
+      note.innerHTML = me.can_see_team
+        ? 'You are signed in as a website admin, but <strong>' + esc(me.email) + '</strong> is not on the team list itself. ' +
+          'To record your own sizes, add yourself in the <a href="#" id="goTeam">Team report</a>.'
+        : 'Your email <strong>' + esc(me.email) + '</strong> is not on the team list yet. ' +
+          'Ask an officer to add you, then sign in again. (If you have more than one email address, try the one the team uses.)';
+      var go = $('goTeam'); if (go) go.addEventListener('click', function (e) { e.preventDefault(); selectTab('team'); });
+      $('mineForm').hidden = true;
+      return;
+    }
+    note.hidden = true;
+    $('mineForm').hidden = false;
+    $('mineFields').innerHTML = sectionsHTML('q_', me.info);
+    $('mineWhen').textContent = me.info_updated_at ? 'Last saved ' + fmtDate(me.info_updated_at) : 'Not filled in yet';
+    mineDirty = false;
+  }
+  $('mineFields').addEventListener('input', function () { mineDirty = true; setStatus($('mineStatus'), ''); });
+  $('mineFields').addEventListener('change', function () { mineDirty = true; setStatus($('mineStatus'), ''); });
+
+  $('mineForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    busy($('saveMineBtn'), true, 'Saving…');
+    setStatus($('mineStatus'), '');
+    try {
+      var res = await sb.rpc('save_my_info', { p_info: collect('q_') });
+      if (res.error) { setStatus($('mineStatus'), friendly(res.error)); return; }
+      me.info = res.data || {};
+      me.info_updated_at = new Date().toISOString();
+      mineDirty = false;
+      $('mineWhen').textContent = 'Last saved ' + fmtDate(me.info_updated_at);
+      setStatus($('mineStatus'), 'Saved. Thank you!', 'ok');
+    } catch (err) {
+      setStatus($('mineStatus'), friendly(err));
+    } finally {
+      busy($('saveMineBtn'), false);
+    }
+  });
+
+  window.addEventListener('beforeunload', function (e) {
+    if (mineDirty) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  /* ---------- Team report ---------- */
+  async function loadTeam() {
+    $('teamCount').textContent = 'Loading…';
+    setStatus($('teamStatus'), '');
+    var res = await sb.rpc('team_info');
+    if (res.error) {
+      team = [];
+      $('teamCount').textContent = '';
+      setStatus($('teamStatus'), friendly(res.error));
+      renderTeam();
+      return;
+    }
+    team = res.data || [];
+    renderTeam();
+  }
+  $('reloadBtn').addEventListener('click', loadTeam);
+  $('teamSearch').addEventListener('input', renderTeam);
+  $('teamFilter').addEventListener('change', renderTeam);
+
+  function hasAnswers(p) { return p.info && Object.keys(p.info).length > 0; }
+
+  function visibleRows() {
+    var q = $('teamSearch').value.trim().toLowerCase();
+    var f = $('teamFilter').value;
+    return team.filter(function (p) {
+      if (q && (p.name + ' ' + p.email).toLowerCase().indexOf(q) < 0) return false;
+      if (f === 'Member' || f === 'Recruit') return p.status === f;
+      if (f === 'officer') return p.is_officer;
+      if (f === 'missing') return !hasAnswers(p);
+      return true;
+    });
+  }
+
+  var COLS = function () {
+    var cols = [
+      { key: 'name', label: 'Name' },
+      { key: 'status', label: 'Status' }
+    ];
+    FIELDS.forEach(function (f) { if (f.column !== false) cols.push({ key: 'q:' + f.key, label: f.label, field: f }); });
+    cols.push({ key: 'updated', label: 'Updated' });
+    return cols;
+  };
+
+  function sortValue(p, key) {
+    if (key === 'name') return (p.name || '').toLowerCase();
+    if (key === 'status') return p.status + (p.is_officer ? '0' : '1');
+    if (key === 'updated') return p.info_updated_at || '';
+    var f = FIELDS.filter(function (x) { return 'q:' + x.key === key; })[0];
+    var v = p.info ? p.info[f.key] : null;
+    if (v == null || v === '') return null;
+    if (f.type === 'select') { var i = (f.options || []).indexOf(String(v)); return i < 0 ? 9999 : i; }
+    return String(v).toLowerCase();
+  }
+
+  function renderTeam() {
+    var rows = visibleRows();
+    var cols = COLS();
+    rows.sort(function (a, b) {
+      var x = sortValue(a, sortKey), y = sortValue(b, sortKey);
+      if (x === y) return (a.name || '').localeCompare(b.name || '');
+      if (x == null) return 1;           // blanks last, whichever way
+      if (y == null) return -1;
+      return (x < y ? -1 : 1) * sortDir;
+    });
+
+    var filled = team.filter(hasAnswers).length;
+    $('teamCount').textContent = team.length
+      ? team.length + (team.length === 1 ? ' person' : ' people') + ' on the list · ' + filled + ' filled in' +
+        (rows.length !== team.length ? ' · showing ' + rows.length : '')
+      : 'Nobody on the list yet. Use "+ Add person" to start.';
+    $('csvBtn').textContent = 'Download CSV (' + rows.length + ')';
+    $('csvBtn').disabled = !rows.length;
+
+    // Summary counts for questions marked summary: true
+    $('summary').innerHTML = FIELDS.filter(function (f) { return f.summary; }).map(function (f) {
+      var counts = {}, none = 0;
+      rows.forEach(function (p) {
+        var v = p.info ? p.info[f.key] : null;
+        if (v == null || v === '') none++; else counts[v] = (counts[v] || 0) + 1;
+      });
+      var order = (f.options || []).slice();
+      Object.keys(counts).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+      var chips = order.filter(function (k) { return counts[k]; })
+        .map(function (k) { return '<span class="chip">' + esc(k) + '<b>' + counts[k] + '</b></span>'; }).join('');
+      if (none) chips += '<span class="chip chip--none">Not given<b>' + none + '</b></span>';
+      return '<div class="sum"><div class="sum__label">' + esc(f.label) + '</div><div class="sum__vals">' + (chips || '<span class="chip chip--none">—</span>') + '</div></div>';
+    }).join('');
+
+    var thead = $('teamTable').tHead, tbody = $('teamTable').tBodies[0];
+    thead.innerHTML = '<tr>' + cols.map(function (c) {
+      return '<th data-sort="' + esc(c.key) + '" scope="col">' + esc(c.label) +
+        (sortKey === c.key ? ' <span class="arrow">' + (sortDir > 0 ? '▲' : '▼') + '</span>' : '') + '</th>';
+    }).join('') + '</tr>';
+    thead.querySelectorAll('th').forEach(function (th) {
+      th.addEventListener('click', function () {
+        var k = th.getAttribute('data-sort');
+        if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; }
+        renderTeam();
+      });
+    });
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td class="empty" colspan="' + cols.length + '">' + (team.length ? 'Nobody matches.' : 'Nobody on the list yet.') + '</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function (p, i) {
+      return '<tr data-i="' + team.indexOf(p) + '">' + cols.map(function (c) {
+        if (c.key === 'name') {
+          return '<td class="who"><b>' + esc(p.name) + '</b>' + (p.is_officer ? '<span class="tag tag--off">Officer</span>' : '') +
+            '<small>' + esc(p.email) + '</small></td>';
+        }
+        if (c.key === 'status') return '<td>' + esc(p.status) + '</td>';
+        if (c.key === 'updated') return '<td class="when">' + (p.info_updated_at ? esc(fmtDate(p.info_updated_at)) : '<span class="dash">—</span>') + '</td>';
+        var v = p.info ? p.info[c.field.key] : null;
+        return '<td>' + (v == null || v === '' ? '<span class="dash">—</span>' : esc(v)) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    tbody.querySelectorAll('tr[data-i]').forEach(function (tr) {
+      tr.addEventListener('click', function () { openEdit(team[+tr.getAttribute('data-i')]); });
+    });
+  }
+
+  /* CSV of the people shown (opens in Excel / Google Sheets / Numbers) */
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;            // stop spreadsheets treating it as a formula
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  $('csvBtn').addEventListener('click', function () {
+    var rows = visibleRows().sort(function (a, b) { return (a.name || '').localeCompare(b.name || ''); });
+    var head = ['Name', 'Email', 'Status', 'Officer'].concat(FIELDS.map(function (f) { return f.label; }), ['Last updated', 'Updated by']);
+    var lines = [head.map(csvCell).join(',')];
+    rows.forEach(function (p) {
+      var info = p.info || {};
+      lines.push([p.name, p.email, p.status, p.is_officer ? 'Yes' : '']
+        .concat(FIELDS.map(function (f) { return info[f.key]; }),
+                [p.info_updated_at ? fmtDate(p.info_updated_at) : '', p.info_updated_by || ''])
+        .map(csvCell).join(','));
+    });
+    var blob = new Blob(['﻿' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'vcsar1-team-info-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  /* ---------- Add / edit a person ---------- */
+  function openEdit(p) {
+    editing = p ? p.email : '';
+    $('editTitle').textContent = p ? 'Edit ' + p.name : 'Add person';
+    $('e_name').value = p ? p.name : '';
+    $('e_email').value = p ? p.email : '';
+    $('e_status').value = p ? p.status : 'Member';
+    $('e_officer').checked = !!(p && p.is_officer);
+    $('editFields').innerHTML = sectionsHTML('a_', p ? p.info : {});
+    $('removeBtn').hidden = !p;
+    setStatus($('editStatus'), '');
+    $('editModal').classList.add('open');
+    $('e_name').focus();
+  }
+  function closeEdit() { $('editModal').classList.remove('open'); editing = null; }
+  $('addBtn').addEventListener('click', function () { openEdit(null); });
+  $('cancelBtn').addEventListener('click', closeEdit);
+  $('editModal').addEventListener('click', function (e) { if (e.target === this) closeEdit(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('editModal').classList.contains('open')) closeEdit(); });
+
+  $('editForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var name = $('e_name').value.trim(), email = $('e_email').value.trim().toLowerCase();
+    if (!name) { setStatus($('editStatus'), 'Enter a name.'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setStatus($('editStatus'), 'Enter a valid email address.'); return; }
+    var officer = $('e_officer').checked;
+    var isMe = editing && editing === me.email;
+    if (isMe && me.is_officer && !officer &&
+        !confirm('You are taking away your own officer access. Unless you are also a website admin, you will no longer see this report. Continue?')) return;
+    if (isMe && email !== editing &&
+        !confirm('You are changing your own email. You will need to sign in again with ' + email + '. Continue?')) return;
+
+    var adding = !editing;
+    busy($('editSaveBtn'), true, 'Saving…');
+    try {
+      var res = await sb.rpc('team_info_save', {
+        p_email: email, p_name: name, p_status: $('e_status').value, p_is_officer: officer,
+        p_info: collect('a_'), p_original_email: editing || null
+      });
+      if (res.error) { setStatus($('editStatus'), friendly(res.error)); return; }
+      closeEdit();
+      if (isMe) { await loadMe(); if (!me || !me.can_see_team) return; }
+      await loadTeam();
+      if (adding) {
+        $('teamStatus').className = 'form__status show ok';
+        $('teamStatus').innerHTML = '<strong>' + esc(name) + '</strong> added. They can sign in at vcsar1.org/members with ' +
+          esc(email) + '. <button type="button" class="iconbtn" id="copyInvite" style="margin-left:8px">Copy sign-in instructions</button>';
+        $('copyInvite').addEventListener('click', function () { copyInvite(email, this); });
+      } else {
+        setStatus($('teamStatus'), name + ' saved.', 'ok');
+      }
+    } catch (err) {
+      setStatus($('editStatus'), friendly(err));
+    } finally {
+      busy($('editSaveBtn'), false);
+    }
+  });
+
+  $('removeBtn').addEventListener('click', async function () {
+    var p = team.filter(function (x) { return x.email === editing; })[0];
+    if (!p) return;
+    if (!confirm('Remove ' + p.name + ' from the team list?\n\nTheir answers are deleted too, and they will no longer be able to sign in here.')) return;
+    var res = await sb.rpc('team_info_remove', { p_email: p.email });
+    if (res.error) { setStatus($('editStatus'), friendly(res.error)); return; }
+    closeEdit();
+    if (p.email === me.email) { await loadMe(); if (!me || !me.can_see_team) return; }
+    await loadTeam();
+    setStatus($('teamStatus'), p.name + ' removed from the list.', 'ok');
+  });
+
+  function inviteText(email) {
+    return "You're on the VCSAR Team 1 member list. Please add your clothing sizes:\n\n" +
+      "1. Go to https://vcsar1.org/members\n" +
+      "2. Enter this email: " + email + "\n" +
+      "3. Type in the code we email you (check your spam folder if it doesn't arrive)\n" +
+      "4. Fill in your sizes and press Save\n\n" +
+      "No password needed. You can come back any time to update them.";
+  }
+  async function copyInvite(email, btn) {
+    var txt = inviteText(email);
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) { prompt('Copy these instructions:', txt); return; }
+    var o = btn.textContent; btn.textContent = 'Copied ✓';
+    setTimeout(function () { btn.textContent = o; }, 1800);
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
