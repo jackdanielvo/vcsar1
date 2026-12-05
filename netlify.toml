@@ -10,3 +10,14 @@
   for = "/admin.html"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# Members page (sign-in + private team info): keep it out of search results.
+[[headers]]
+  for = "/members"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/members.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"

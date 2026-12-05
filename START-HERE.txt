@@ -11,6 +11,9 @@ PAGES
   team.html ..... Meet the Team (live roster from Supabase)
   history.html .. History & photo gallery
   admin.html .... Private roster manager (add/edit/remove members + photos)
+  members.html .. Member sign-in: each member updates their clothing sizes;
+                  officers get the Team report (counts + CSV)
+  member-fields.js ... the questions on members.html (add a line to ask more)
   styles.css .... Shared styling
   supabase-config.js ... your Supabase keys (team roster backend)
   images/ ....... Photos (+ images/team/ for member headshots)
@@ -48,6 +51,10 @@ GO-LIVE CHECKLIST
 [ ] 6. DEPLOY
        Netlify: drag this folder onto https://app.netlify.com/drop , or connect
        a Git repo. Point your domain (vcsar1.org) at the new site when ready.
+
+[ ] 7. MEMBERS PAGE (clothing sizes)
+       Follow form-backend/MEMBER-INFO-SETUP.txt. Do its PART B first:
+       it replaces the candidate-email key, which was visible on GitHub.
 
 ------------------------------------------------------------------
 HOUSEKEEPING
