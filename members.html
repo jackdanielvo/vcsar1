@@ -98,6 +98,30 @@
   .check { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
   .check input { width: 18px; height: 18px; accent-color: var(--orange); }
 
+  /* add a list */
+  .modal__card--wide { max-width: 880px; }
+  .bulk__intro { margin: 0 0 14px; font-size: 15.5px; }
+  .bulk__how { margin: 0 0 22px; padding-left: 22px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+  .bulkta { min-height: 210px !important; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px !important; white-space: pre; }
+  .bulk__wrap { max-height: 46vh; overflow: auto; }
+  .btable tbody tr { cursor: default; }
+  .btable tbody tr:hover td { background: none; }
+  .btable td { padding: 7px 10px; vertical-align: middle; }
+  .btable input[type="text"], .btable select { width: 100%; min-width: 150px; background: var(--bg); border: 1px solid var(--line); color: var(--text); padding: 7px 9px; border-radius: 2px; font: inherit; font-size: 14px; }
+  .btable input[type="text"]:focus, .btable select:focus { outline: none; border-color: var(--orange); }
+  .btable input.guess { border-color: rgba(255,207,46,.6); }
+  .btable input.bad { border-color: #e0533a; }
+  .btable input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--orange); }
+  .btable .em { overflow-wrap: anywhere; color: var(--muted); font-size: 13.5px; }
+  .btable tr.off td { opacity: .45; }
+  .bulk__notes { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .bulk__notes details { margin-top: 8px; }
+  .bulk__notes summary { cursor: pointer; color: var(--text); }
+  .bulk__notes ul { margin: 8px 0 0; padding-left: 22px; overflow-wrap: anywhere; }
+  .bulk__guess { color: var(--amber); }
+  .bulk__next { margin-top: 22px; padding: 20px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
+  .bulk__next textarea { width: 100%; min-height: 170px; background: var(--bg); border: 1px solid var(--line); color: var(--text); padding: 12px; border-radius: 2px; font: inherit; font-size: 14px; resize: vertical; margin: 4px 0 14px; }
+
   @media (max-width: 560px) {
     .mwrap { padding: 0 16px 48px; }
     .signin .form, .modal__card, #mineForm { padding: 22px; }
@@ -189,6 +213,7 @@
         <div class="toolbar__actions">
           <button class="iconbtn" id="reloadBtn" type="button">Reload</button>
           <button class="iconbtn" id="csvBtn" type="button">Download CSV</button>
+          <button class="iconbtn" id="bulkBtn" type="button">Add a list</button>
           <button class="btn btn--primary" id="addBtn" type="button">+ Add person</button>
         </div>
       </div>
@@ -209,7 +234,8 @@
       </div>
       <p class="field__hint" style="margin-top:12px">
         Click a person to change their details or answers. Add each member and recruit with the email
-        address they use: that address is their sign-in. The summary and the CSV cover the people shown.
+        address they use: that address is their sign-in. "Add a list" adds many people at once from a
+        spreadsheet. The summary and the CSV cover the people shown.
       </p>
     </div>
   </section>
@@ -243,6 +269,71 @@
         <button type="submit" class="btn btn--primary" id="editSaveBtn">Save</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- ADD A LIST -->
+<div class="modal" id="bulkModal" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+  <div class="modal__card modal__card--wide">
+    <h2 id="bulkTitle">Add a list of people</h2>
+
+    <div id="bulkStep1">
+      <p class="bulk__intro">Paste names and email addresses, one person per line.</p>
+      <ol class="bulk__how">
+        <li>Open a spreadsheet that has the team's names and emails (your roster, a D4H export, or the applications sheet for recruits).</li>
+        <li>Select the rows and copy them. Extra columns, like phone numbers, are fine: they're ignored.</li>
+        <li>Paste them in the box below, then press "Check the list". Nothing is added until you confirm.</li>
+      </ol>
+      <div class="field">
+        <label for="bulkText">Names and emails</label>
+        <textarea id="bulkText" class="bulkta" spellcheck="false" autocomplete="off"
+          placeholder="Jane Smith&#9;jane.smith@gmail.com&#10;Bob Lee &lt;boblee@yahoo.com&gt;&#10;Ana Cruz, ana.cruz@outlook.com, Recruit"></textarea>
+      </div>
+      <div class="field" style="max-width:280px">
+        <label for="bulkDefault">Add them as</label>
+        <select id="bulkDefault"><option>Member</option><option>Recruit</option></select>
+        <p class="field__hint">A line that says Member or Recruit uses that instead. You can change anyone on the next screen.</p>
+      </div>
+      <div class="form__status" id="bulkNote1" role="status" aria-live="polite"></div>
+      <div class="modal__foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--ghost" data-bulk-close>Cancel</button>
+        <button type="button" class="btn btn--primary" id="bulkCheckBtn">Check the list →</button>
+      </div>
+    </div>
+
+    <div id="bulkStep2" hidden>
+      <p class="bulk__intro" id="bulkSummary"></p>
+      <div class="tablewrap bulk__wrap">
+        <table class="rtable btable" id="bulkTable">
+          <thead><tr><th scope="col"><input type="checkbox" id="bulkAll" checked aria-label="Add everyone" /></th><th scope="col">Name</th><th scope="col">Email (their sign-in)</th><th scope="col">Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="bulk__notes" id="bulkNotes"></div>
+      <div class="form__status" id="bulkNote2" role="status" aria-live="polite"></div>
+      <div class="modal__foot">
+        <button type="button" class="btn btn--ghost" id="bulkBackBtn">← Back</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--ghost" data-bulk-close>Cancel</button>
+        <button type="button" class="btn btn--primary" id="bulkAddBtn">Add</button>
+      </div>
+    </div>
+
+    <div id="bulkStep3" hidden>
+      <div class="form__status show ok" id="bulkResult" role="status" aria-live="polite" style="margin-top:0"></div>
+      <div class="bulk__notes" id="bulkErrors"></div>
+      <div class="bulk__next">
+        <p class="form__legend" style="margin-bottom:10px">Next: let them know</p>
+        <p style="margin:0 0 6px">Post this in the team's Google Chat, or email it to them:</p>
+        <textarea id="bulkMsg" readonly aria-label="Message for the team"></textarea>
+        <button type="button" class="btn btn--primary" id="bulkCopyBtn">Copy message</button>
+      </div>
+      <div class="modal__foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--ghost" data-bulk-close>Done</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -609,7 +700,7 @@
     $('teamCount').textContent = team.length
       ? team.length + (team.length === 1 ? ' person' : ' people') + ' on the list · ' + filled + ' filled in' +
         (rows.length !== team.length ? ' · showing ' + rows.length : '')
-      : 'Nobody on the list yet. Use "+ Add person" to start.';
+      : 'Nobody on the list yet. Use "Add a list" to paste in the whole team, or "+ Add person" for one at a time.';
     $('csvBtn').textContent = 'Download CSV (' + rows.length + ')';
     $('csvBtn').disabled = !rows.length;
 
@@ -705,7 +796,11 @@
   $('addBtn').addEventListener('click', function () { openEdit(null); });
   $('cancelBtn').addEventListener('click', closeEdit);
   $('editModal').addEventListener('click', function (e) { if (e.target === this) closeEdit(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('editModal').classList.contains('open')) closeEdit(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if ($('editModal').classList.contains('open')) closeEdit();
+    else if ($('bulkModal').classList.contains('open')) closeBulk();
+  });
 
   $('editForm').addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -756,6 +851,237 @@
     await loadTeam();
     setStatus($('teamStatus'), p.name + ' removed from the list.', 'ok');
   });
+
+  /* ---------- Add a list ---------- */
+  var EMAIL_IN_TEXT = /[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+  var bulkRows = [];      // people found in the pasted text
+  var bulkAdding = false;
+
+  function cleanName(s) {
+    return String(s || '').replace(/[<>"\[\]()]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  }
+  // Pull name-like pieces out of part of a line: drop numbers, dates, titles, Member/Recruit.
+  function nameCells(text) {
+    return String(text || '').split(/\t|,|;|\|/).map(cleanName).filter(function (c) {
+      if (!c || c.length > 60) return false;
+      if (/\d|@|:\/\//.test(c)) return false;
+      if (!/[A-Za-z\u00C0-\u024F]/.test(c)) return false;
+      if (/^(mr|mrs|ms|miss|mx|dr)\.?$/i.test(c)) return false;
+      if (/^(members?|recruits?|officers?|yes|no|true|false|active|mailto:?)$/i.test(c)) return false;
+      return true;
+    });
+  }
+  // "Jane Smith" in one cell, or "Jane" and "Smith" in two cells side by side.
+  function pickName(cells) {
+    if (!cells.length) return '';
+    if (/\s/.test(cells[0]) || !cells[1] || /\s/.test(cells[1])) return cells[0];
+    return cells[0] + ' ' + cells[1];
+  }
+  function nameFromEmail(email) {
+    return email.split('@')[0].replace(/\d+/g, ' ').split(/[\s._+'-]+/).filter(Boolean)
+      .map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(' ').trim();
+  }
+  function lineStatus(text) {
+    if (/(^|[\t,;|\s])recruits?($|[\t,;|\s])/i.test(text)) return 'Recruit';
+    if (/(^|[\t,;|\s])members?($|[\t,;|\s])/i.test(text)) return 'Member';
+    return '';
+  }
+
+  function parseList(text) {
+    var people = [], noEmail = [], dupes = 0, seen = {}, carry = '';
+    String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) return;
+      var m = line.match(EMAIL_IN_TEXT);
+      if (!m) {
+        if (/\be-?mail\b/i.test(line)) return;                  // a header row like "Name  Email"
+        if (carry) noEmail.push(carry);
+        carry = nameCells(line).length ? line : '';            // maybe a name, with the email on the next line
+        if (!carry) noEmail.push(line);
+        return;
+      }
+      var email = m[0].toLowerCase().replace(/^['.-]+|['.-]+$/g, '');
+      var before = line.slice(0, m.index).replace(/mailto:\s*$/i, '');
+      var after = line.slice(m.index + m[0].length);
+      var cells = nameCells(before);
+      if (!cells.length) cells = nameCells(after);
+      var name = pickName(cells), guessed = false;
+      if (!name && carry) name = pickName(nameCells(carry));
+      else if (carry) noEmail.push(carry);
+      carry = '';
+      if (!name) { name = nameFromEmail(email); guessed = true; }
+      if (seen[email]) { dupes++; return; }
+      seen[email] = true;
+      people.push({ email: email, name: name, guessed: guessed, status: lineStatus(before + '\t' + after) });
+    });
+    if (carry) noEmail.push(carry);
+    return { people: people, noEmail: noEmail, dupes: dupes };
+  }
+
+  function bulkStep(n) {
+    [1, 2, 3].forEach(function (i) { $('bulkStep' + i).hidden = i !== n; });
+  }
+  function openBulk() {
+    bulkStep(1);
+    setStatus($('bulkNote1'), '');
+    $('bulkModal').classList.add('open');
+    $('bulkText').focus();
+  }
+  function closeBulk() {
+    if (bulkAdding) return;
+    $('bulkModal').classList.remove('open');
+  }
+  $('bulkBtn').addEventListener('click', openBulk);
+  document.querySelectorAll('[data-bulk-close]').forEach(function (b) { b.addEventListener('click', closeBulk); });
+  $('bulkModal').addEventListener('click', function (e) { if (e.target === this) closeBulk(); });
+  $('bulkBackBtn').addEventListener('click', function () { bulkStep(1); $('bulkText').focus(); });
+
+  $('bulkCheckBtn').addEventListener('click', function () {
+    var text = $('bulkText').value;
+    if (!text.trim()) { setStatus($('bulkNote1'), 'Paste the names and emails in the box first.'); return; }
+    var found = parseList(text);
+    if (!found.people.length) {
+      setStatus($('bulkNote1'), "No email addresses were found in what you pasted. Make sure the email column is included.");
+      return;
+    }
+    if (found.people.length > 500) {
+      setStatus($('bulkNote1'), 'That is ' + found.people.length + ' people. Please add at most 500 at a time.');
+      return;
+    }
+    var onList = {};
+    team.forEach(function (p) { onList[p.email] = p; });
+    var def = $('bulkDefault').value;
+    var already = [];
+    bulkRows = [];
+    found.people.forEach(function (p) {
+      if (onList[p.email]) { already.push(onList[p.email]); return; }
+      p.status = p.status || def;
+      p.add = true;
+      bulkRows.push(p);
+    });
+    renderBulk(already, found);
+    bulkStep(2);
+  });
+
+  function renderBulk(already, found) {
+    var tbody = $('bulkTable').tBodies[0];
+    tbody.innerHTML = bulkRows.map(function (p, i) {
+      return '<tr data-b="' + i + '">' +
+        '<td><input type="checkbox" class="b-add" checked aria-label="Add ' + esc(p.name) + '" /></td>' +
+        '<td><input type="text" class="b-name' + (p.guessed ? ' guess' : '') + '" maxlength="120" value="' + esc(p.name) + '" aria-label="Name" /></td>' +
+        '<td class="em">' + esc(p.email) + '</td>' +
+        '<td><select class="b-status" aria-label="Status"><option' + (p.status === 'Member' ? ' selected' : '') + '>Member</option><option' +
+          (p.status === 'Recruit' ? ' selected' : '') + '>Recruit</option></select></td></tr>';
+    }).join('') || '<tr><td class="empty" colspan="4">Everyone in your list is already on the team list.</td></tr>';
+
+    tbody.querySelectorAll('tr[data-b]').forEach(function (tr) {
+      var p = bulkRows[+tr.getAttribute('data-b')];
+      tr.querySelector('.b-add').addEventListener('change', function () { p.add = this.checked; tr.classList.toggle('off', !p.add); updateBulkCount(); });
+      tr.querySelector('.b-name').addEventListener('input', function () { p.name = this.value; p.guessed = false; this.classList.remove('guess', 'bad'); });
+      tr.querySelector('.b-status').addEventListener('change', function () { p.status = this.value; });
+    });
+
+    var guessed = bulkRows.filter(function (p) { return p.guessed; }).length;
+    var notes = '';
+    if (guessed) notes += '<p class="bulk__guess">' + guessed + (guessed === 1 ? ' name was' : ' names were') +
+      ' made from the email address (yellow boxes). Please check ' + (guessed === 1 ? 'it' : 'them') + '.</p>';
+    if (already.length) notes += '<details><summary>' + already.length + ' already on the list (left as they are)</summary><ul>' +
+      already.map(function (p) { return '<li>' + esc(p.name) + ' · ' + esc(p.email) + '</li>'; }).join('') + '</ul></details>';
+    if (found.noEmail.length) notes += '<details><summary>' + found.noEmail.length + (found.noEmail.length === 1 ? ' line' : ' lines') +
+      ' with no email address (left out)</summary><ul>' +
+      found.noEmail.slice(0, 100).map(function (l) { return '<li>' + esc(l.slice(0, 160)) + '</li>'; }).join('') + '</ul></details>';
+    if (found.dupes) notes += '<p>' + found.dupes + ' repeated email' + (found.dupes === 1 ? ' was' : 's were') + ' listed once.</p>';
+    $('bulkNotes').innerHTML = notes;
+    $('bulkAll').checked = true;
+    setStatus($('bulkNote2'), '');
+    updateBulkCount();
+  }
+
+  function updateBulkCount() {
+    var n = bulkRows.filter(function (p) { return p.add; }).length;
+    $('bulkSummary').textContent = bulkRows.length
+      ? 'Check the names below, then press Add. ' + n + ' of ' + bulkRows.length + ' selected.'
+      : 'Nobody new to add.';
+    $('bulkAddBtn').textContent = n ? 'Add ' + n + (n === 1 ? ' person' : ' people') : 'Add';
+    $('bulkAddBtn').disabled = !n;
+    $('bulkAll').checked = n === bulkRows.length && n > 0;
+  }
+  $('bulkAll').addEventListener('change', function () {
+    var on = this.checked;
+    $('bulkTable').querySelectorAll('tr[data-b]').forEach(function (tr) {
+      var p = bulkRows[+tr.getAttribute('data-b')];
+      p.add = on; tr.querySelector('.b-add').checked = on; tr.classList.toggle('off', !on);
+    });
+    updateBulkCount();
+  });
+
+  $('bulkAddBtn').addEventListener('click', async function () {
+    var picked = bulkRows.filter(function (p) { return p.add; });
+    var blank = picked.filter(function (p) { return !cleanName(p.name); });
+    if (blank.length) {
+      $('bulkTable').querySelectorAll('tr[data-b]').forEach(function (tr) {
+        var p = bulkRows[+tr.getAttribute('data-b')];
+        if (p.add && !cleanName(p.name)) tr.querySelector('.b-name').classList.add('bad');
+      });
+      setStatus($('bulkNote2'), 'Every person needs a name. Fill in the red boxes, or untick those people.');
+      return;
+    }
+    bulkAdding = true;
+    var btn = this, added = 0, existed = 0, failed = [], stopped = '';
+    btn.disabled = true; $('bulkBackBtn').disabled = true;
+    setStatus($('bulkNote2'), '');
+    for (var i = 0; i < picked.length; i++) {
+      var p = picked[i];
+      btn.textContent = 'Adding ' + (i + 1) + ' of ' + picked.length + '…';
+      var res;
+      try {
+        res = await sb.rpc('team_info_save', {
+          p_email: p.email, p_name: cleanName(p.name), p_status: p.status, p_is_officer: false,
+          p_info: null, p_original_email: null
+        });
+      } catch (err) { res = { error: err }; }
+      if (!res.error) { added++; continue; }
+      var msg = friendly(res.error);
+      if (/already on the list/i.test(msg)) { existed++; continue; }   // someone else added them meanwhile
+      if (/only officers|sign in|jwt|couldn't reach/i.test(msg)) { stopped = msg; failed = failed.concat(picked.slice(i)); break; }
+      failed.push({ name: p.name, email: p.email, msg: msg });
+    }
+    bulkAdding = false;
+    btn.disabled = false; $('bulkBackBtn').disabled = false;
+
+    $('bulkResult').className = 'form__status show ' + (failed.length ? 'err' : 'ok');
+    $('bulkResult').textContent = (added ? 'Added ' + added + (added === 1 ? ' person' : ' people') + ' to the team list.' : 'Nobody was added.') +
+      (existed ? ' ' + existed + ' were already on it.' : '') +
+      (failed.length ? ' ' + failed.length + ' could not be added (see below).' : '');
+    $('bulkErrors').innerHTML = failed.length
+      ? (stopped ? '<p>Stopped: ' + esc(stopped) + '</p>' : '') + '<ul>' + failed.map(function (f) {
+          return '<li>' + esc(f.name) + ' · ' + esc(f.email) + (f.msg ? ': ' + esc(f.msg) : '') + '</li>';
+        }).join('') + '</ul><p>You can add these with "+ Add person".</p>'
+      : '';
+    $('bulkMsg').value = groupInviteText();
+    $('bulkText').value = '';
+    bulkStep(3);
+    updateBulkCount();
+    loadTeam();
+  });
+
+  $('bulkCopyBtn').addEventListener('click', async function () {
+    var btn = this, txt = $('bulkMsg').value;
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) { $('bulkMsg').focus(); $('bulkMsg').select(); return; }
+    var o = btn.textContent; btn.textContent = 'Copied ✓';
+    setTimeout(function () { btn.textContent = o; }, 1800);
+  });
+
+  function groupInviteText() {
+    return "Please add your clothing sizes for the team:\n\n" +
+      "1. Go to https://vcsar1.org/members\n" +
+      "2. Enter your email address (the one the team has for you)\n" +
+      "3. Type in the code we email you (check your spam folder if it doesn't arrive)\n" +
+      "4. Fill in your sizes and press Save\n\n" +
+      "No password needed. You can come back any time to update them. " +
+      "If it says your email isn't on the list, reply here with the address you used.";
+  }
 
   function inviteText(email) {
     return "You're on the VCSAR Team 1 member list. Please add your clothing sizes:\n\n" +

@@ -92,13 +92,14 @@ A6. ADD PEOPLE
        land on the Team report.
     b. "+ Add person": add yourself if you want to record your own sizes,
        then each officer, ticking "Officer" for them.
-    c. Add members and recruits (officers can do this too). After each one,
-       "Copy sign-in instructions" gives you a message to paste into Google
-       Chat or an email.
-    Many at once: Supabase -> SQL Editor, with emails in lower case:
-       insert into public.member_info (email, name, status) values
-         ('first@example.com',  'First Person',  'Member'),
-         ('second@example.com', 'Second Person', 'Recruit');
+    c. Add members and recruits (officers can do this too).
+       Many at once: press "Add a list". In any spreadsheet with names and
+       emails (your roster, a D4H export, the applications sheet), select
+       the rows, copy, and paste them into the box. Press "Check the list",
+       fix any names shown in yellow, then press Add. Afterward it gives you
+       a message to post in the team's Google Chat.
+       One at a time: "+ Add person". After each one, "Copy sign-in
+       instructions" gives you a message for that person.
 
 A7. ONLY IF STEP A1 SHOWED THE "team-photo rules" WARNING
     Supabase -> Storage -> Policies -> member-photos. For each INSERT,
