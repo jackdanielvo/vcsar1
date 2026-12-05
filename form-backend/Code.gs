@@ -572,17 +572,24 @@ function jsonOut_(obj) {
 }
 
 // Shared key that proves the request came from a signed-in admin.
-// The admin page reads this same value from a Supabase table that only
-// logged-in users can read, so anonymous visitors can never obtain it.
-// (Must exactly match the value stored in Supabase.)
-var ANNOUNCE_SECRET = "hbyXNMF17eL9bvZRWyy8NifgXAtGxdg8IYBvLdwtY00";
+// The admin page reads the same value from Supabase (the app_secrets table,
+// which only admins can read). The key is NOT written in this file, because
+// this file is published on GitHub. It lives in the script's settings:
+//   Apps Script -> Project Settings (gear icon) -> Script properties
+//   Property: ANNOUNCE_SECRET    Value: the key from Supabase
+// See form-backend/MEMBER-INFO-SETUP.txt, part B.
+function announceSecret_() {
+  return (PropertiesService.getScriptProperties().getProperty("ANNOUNCE_SECRET") || "").trim();
+}
 
 // Confirms the caller is a signed-in admin — no external requests needed.
 // Returns { email: "..." } on success, or { error: "why it failed" }.
 function verifyAdmin_(p) {
+  var expected = announceSecret_();
+  if (!expected) return { error: "the admin key is not set up in Apps Script (Script properties -> ANNOUNCE_SECRET)." };
   var given = (p.secret || "").trim();
   if (!given) return { error: "no admin key was sent — sign out and back in." };
-  if (given !== ANNOUNCE_SECRET) return { error: "admin key did not match." };
+  if (given !== expected) return { error: "admin key did not match." };
   var who = (p.admin || "").trim();
   return { email: who || REPLY_TO };
 }
@@ -675,5 +682,5 @@ function handleAnnounceRequest_(p) {
 // The version tag tells you WHICH code the live deployment is running.
 function doGet() {
   return ContentService.createTextOutput(
-    "VCSAR application endpoint is running. VERSION: announcements-v2");
+    "VCSAR application endpoint is running. VERSION: announcements-v3");
 }

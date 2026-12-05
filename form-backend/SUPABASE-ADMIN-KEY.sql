@@ -23,7 +23,11 @@ drop policy if exists "authenticated read" on public.app_secrets;
 create policy "authenticated read" on public.app_secrets
   for select to authenticated using (true);
 
--- The key itself — must match ANNOUNCE_SECRET in Code.gs exactly.
+-- The key itself: a new random value is made here, inside your database.
+-- It is never written in this file (this file is published on GitHub).
+-- After running, copy it with:  select value from public.app_secrets where key = 'announce';
+-- and paste it into Apps Script -> Project Settings -> Script properties
+-- as ANNOUNCE_SECRET. (An existing key is left as it is.)
 insert into public.app_secrets (key, value)
-values ('announce', 'hbyXNMF17eL9bvZRWyy8NifgXAtGxdg8IYBvLdwtY00')
-on conflict (key) do update set value = excluded.value;
+values ('announce', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
+on conflict (key) do nothing;
